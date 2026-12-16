@@ -106,3 +106,34 @@ it("saves a shown shape again for a change outside a block or an ignored element
 
   memory.destroy();
 });
+
+it("measures a skeleton again for a change in it, when it sits inside an ignored element itself", async () => {
+  for (const hint of ["skullet-ignore", "skullet-block"]) {
+    const root = mount(
+      `<div ${hint}><div skullet-loading><div skullet-ghost><p>One</p></div></div></div>`,
+    ).querySelector<HTMLElement>("[skullet-loading]")!;
+    const ghost = new Ghost(root);
+    await document.fonts.ready;
+    await frames();
+    expect(bonesIn(root)).toHaveLength(1);
+
+    root
+      .querySelector("[skullet-ghost]")!
+      .append(...mount("<p>Two</p><p>Three</p>").children);
+    await frames();
+    expect(bonesIn(root)).toHaveLength(3);
+    ghost.destroy();
+  }
+});
+
+it("saves a shown shape again for a change in it, when it sits inside an ignored element itself", async () => {
+  const shown = mount(`<div skullet-ignore><div><p>One</p></div></div>`)
+    .firstElementChild!.firstElementChild as HTMLElement;
+  const memory = new Memory(shown, { id: "hints" });
+  await saved();
+  const save = vi.spyOn(Storage.prototype, "setItem");
+  shown.querySelector("p")!.firstChild!.nodeValue = "Another";
+  await saved();
+  expect(save).toHaveBeenCalled();
+  memory.destroy();
+});

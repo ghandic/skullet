@@ -141,7 +141,7 @@ export class Ghost {
     (root as HTMLElement & { [UNCOVER]?: () => void })[UNCOVER]?.();
 
     this.mutations = new MutationObserver((records) => {
-      if (changesSkeleton(records)) this.schedule();
+      if (changesSkeleton(this.ghost, records)) this.schedule();
     });
     this.mutations.observe(this.ghost, {
       childList: true,

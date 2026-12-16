@@ -42,7 +42,7 @@ export class Memory {
     this.save();
 
     this.mutations = new MutationObserver((records) => {
-      if (changesSkeleton(records)) this.schedule();
+      if (changesSkeleton(element, records)) this.schedule();
     });
     this.mutations.observe(element, {
       childList: true,
