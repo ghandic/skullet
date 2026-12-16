@@ -50,8 +50,8 @@ function boot(script: Element | null) {
       root[UNCOVER]?.();
       return observer.disconnect();
     }
-    // Streamed HTML is parsed into a hidden container first: nothing to measure until it's moved into place
-    if (!ghost.getClientRects().length) return;
+    // Streamed HTML is parsed into a hidden container first; a hidden skeleton can also leave with no callback
+    if (!ghost.getClientRects().length) return cover(new Set());
     drawSkeleton(
       layer,
       measureSkeleton(ghost, layer, { mark: false, onCovered: cover }),
