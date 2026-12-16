@@ -41,7 +41,10 @@ function write(shapes: Stored) {
 }
 
 export function rememberShape(key: string, element: HTMLElement) {
-  session.set(key, serialize(element, false));
+  const real = serialize(element, false);
+  session.set(key, real);
+  // Filler is never shorter than the text it replaces
+  if (real.length > MAX_LENGTH) return;
 
   const html = serialize(element, true);
   if (html.length > MAX_LENGTH) return;

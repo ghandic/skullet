@@ -1,5 +1,5 @@
 // Real localStorage: under Node 25, happy-dom's is shadowed by Node's own
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { bonesIn } from "@skullet/test-cases";
 import { Reveal } from "../reveal";
 import { forgetShapes, recallShape, rememberShape } from "../shapes";
@@ -63,6 +63,21 @@ describe("shapes", () => {
     forgetShapes({ persisted: false });
     expect(recallShape("profile")).toContain("Xxx Xxxxxxxx");
     expect(recallShape("profile")).not.toContain("Ada");
+  });
+
+  it("doesn't fill the text of a shape too long to keep across visits", () => {
+    const measure = vi.spyOn(CanvasRenderingContext2D.prototype, "measureText");
+    rememberShape("profile", mount(`<p>Ada Lovelace</p>`));
+    expect(measure).toHaveBeenCalled();
+    measure.mockClear();
+
+    rememberShape("feed", mount(`<p>Ada Lovelace</p>`.repeat(2000)));
+    expect(measure).not.toHaveBeenCalled();
+    expect(recallShape("feed")).toContain("Ada Lovelace");
+    forgetShapes({ persisted: false });
+    expect(recallShape("feed")).toBeNull();
+
+    measure.mockRestore();
   });
 
   it("keeps an image's proportions, so a shape restored narrower scales it down", async () => {
